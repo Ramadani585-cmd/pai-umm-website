@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="id" class="h-full">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="icon" href="Icon/logo-umm.png" type="image/png">
+  <title>Ramadani | UMM</title>
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pai: {
+              50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+              400: '#60a5fa', 500: '#3b82f6', 600: '#1e40af', 700: '#1e3a8a',
+              800: '#172554', 900: '#0f172a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .font-heading {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 16px 24px;
+      border-radius: 12px;
+      color: white;
+      font-weight: 500;
+      z-index: 9999;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      background: #16a34a;
+    }
+
+    .toast.error {
+      background: #dc2626;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.25s;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      transform: translateX(-2px);
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .anim-float {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    /* ===== LATAR BELAKANG FOTO UNIVERSITAS =====
+       Ganti path foto di bawah ini sesuai lokasi file foto kampus Anda. */
+    :root {
+      --foto-kampus: url('Icon/UMM\ LAPANGAN\ MALAM.jpeg');
+    }
+
+    .bg-kampus {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: #1e3a8a;
+      background-image: var(--foto-kampus), linear-gradient(160deg, #0f172a 0%, #1e3a8a 55%, #1e40af 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .bg-kampus-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.55) 0%, rgba(30, 58, 138, 0.50) 100%);
+    }
+
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    img,
+    svg {
+      max-width: 100%;
+    }
+
+    .toast {
+      left: 16px;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .toast {
+        left: auto;
+        right: 24px;
+        bottom: 24px;
+        text-align: left;
+        max-width: 360px;
+      }
+    }
+
+    /* HP: tombol lebih ringkas, input 16px agar iOS tidak zoom otomatis */
+    @media (max-width: 639px) {
+      .btn-back {
+        padding: 8px 14px;
+        font-size: 0.78rem;
+      }
+
+      input,
+      select {
+        font-size: 16px !important;
+      }
+
+      .topbar {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+    }
+
+    /* Tablet: form & hasil tersusun vertikal tapi dibatasi lebar agar nyaman dibaca */
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .layout-kalkulator>div {
+        max-width: 44rem;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+
+    /* Desktop: panel hasil ikut menempel saat form dipanjangkan */
+    @media (min-width: 1024px) {
+      .panel-hasil {
+        position: sticky;
+        top: 5.5rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-float {
+        animation: none;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    .cur-btn {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 2px solid #e5e7eb;
+      background: #fff;
+      color: #4b5563;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.15;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .cur-btn small {
+      display: block;
+      font-weight: 500;
+      font-size: 0.68rem;
+      opacity: 0.75;
+    }
+
+    .cur-btn:hover {
+      border-color: #93c5fd;
+    }
+
+    .cur-btn.active {
+      background: #1e40af;
+      border-color: #1e40af;
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(30, 64, 175, 0.3);
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-ok {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
+    .dot-load {
+      background: #f59e0b;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    .dot-err {
+      background: #ef4444;
+    }
+
+    @keyframes pulse {
+      50% {
+        opacity: 0.35;
+      }
+    }
+
+    .spin {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .topbar {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+  </style>
+</head>
+
+<body class="min-h-full text-gray-800">
+  <div class="bg-kampus"></div>
+  <div class="bg-kampus-overlay"></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- ==================== TOPBAR ==================== -->
+  <header class="topbar sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-14 sm:h-16">
+        <a href="index.html" class="flex items-center gap-3 no-underline">
+          <div
+            class="w-9 h-9 rounded-full overflow-hidden bg-white/20 flex items-center justify-center border-2 border-white/30">
+            <img src="Icon/logo-umm.png" alt="logo" class="w-7 h-7 object-contain">
+          </div>
+          <div>
+            <span class="text-white font-bold text-sm block leading-tight">RAMADANI</span>
+            <span class="hidden sm:block text-white/70 text-xs">Kalkulator Waris</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN ==================== -->
+  <main style="min-height:80vh;">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-14 sm:pb-20">
+
+      <div class="layout-kalkulator grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
+
+        <!-- ===== INPUT PANEL ===== -->
+        <div class="lg:col-span-2">
+          <div class="bg-white rounded-3xl overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-r from-pai-700 to-pai-600 px-5 sm:px-7 py-5 sm:py-6">
+              <div class="flex items-center gap-3 mb-1">
+                <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 14 4 9l5-5" />
+                    <path d="m15 10 5 5-5 5" />
+                  </svg>
+                </div>
+                <h3 class="font-heading text-xl font-bold text-white">Data Pewaris</h3>
+              </div>
+              <p class="text-white/70 text-sm">Isi informasi harta &amp; susunan ahli waris</p>
+            </div>
+
+            <div class="p-4 sm:p-6 space-y-5">
+
+              <!-- Harta -->
+              <div>
+                <label class="block text-xs font-bold text-pai-800 mb-1.5 uppercase tracking-wide">💰 Total Harta
+                  Warisan</label>
+
+                <div class="grid grid-cols-3 gap-2 mb-3" role="group" aria-label="Pilih mata uang">
+                  <button type="button" class="cur-btn active" data-cur="IDR"
+                    onclick="setCurrency('IDR')">IDR<small>Rupiah</small></button>
+                  <button type="button" class="cur-btn" data-cur="USD"
+                    onclick="setCurrency('USD')">US$<small>Dollar</small></button>
+                  <button type="button" class="cur-btn" data-cur="EUR"
+                    onclick="setCurrency('EUR')">€<small>Euro</small></button>
+                </div>
+
+                <div class="relative">
+                  <span id="hartaSymbol"
+                    class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-semibold">Rp</span>
+                  <input type="text" id="hartaWarisan" inputmode="numeric" autocomplete="off"
+                    placeholder="Contoh: 500.000.000"
+                    class="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-pai-500 focus:ring-2 focus:ring-pai-100 transition-all text-gray-800">
+                </div>
+                <p id="konversiInput" class="hidden text-sm font-bold text-emerald-700 mt-2"></p>
+                <p class="text-xs text-gray-400 mt-1">Harta bersih setelah hutang &amp; biaya pemakaman</p>
+
+                <!-- Kurs realtime -->
+                <div class="mt-3 rounded-2xl border border-pai-100 bg-pai-50 p-3.5">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <p class="text-xs font-bold text-pai-700 uppercase tracking-wide flex items-center gap-2">
+                      <span id="kursDot" class="dot-live dot-load"></span> Kurs Terhadap Rupiah
+                    </p>
+                    <button type="button" onclick="fetchKurs(true)" title="Perbarui kurs"
+                      class="text-pai-600 hover:text-pai-800 p-1 rounded-lg hover:bg-white transition-colors">
+                      <svg id="kursRefreshIcon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+                        <path d="M21 3v5h-5" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="space-y-1 text-sm">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-gray-600">1 USD (Dollar)</span>
+                      <span id="kursUSD" class="font-bold text-pai-800">memuat…</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-gray-600">1 EUR (Euro)</span>
+                      <span id="kursEUR" class="font-bold text-pai-800">memuat…</span>
+                    </div>
+                  </div>
+                  <p id="kursInfo" class="text-[11px] text-gray-500 mt-2 leading-snug">Mengambil kurs terbaru…</p>
+                </div>
+              </div>
+
+              <div class="border-t border-dashed border-gray-200"></div>
+              <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">👥 Susunan Ahli Waris</p>
+
+              <!-- Pasangan -->
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Pasangan Pewaris</label>
+                <select id="pasangan"
+                  class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-pai-500 focus:ring-2 focus:ring-pai-100 transition-all text-gray-800 bg-white">
+                  <option value="tidak_ada">— Tidak Ada —</option>
+                  <option value="suami">Suami / Duda (Pewaris wanita)</option>
+                  <option value="istri">Istri / Janda (Pewaris pria)</option>
+                </select>
+              </div>
+
+              <!-- Anak -->
+              <div class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">Anak Laki-laki</label>
+                  <input type="number" id="jumlahAnakLaki" min="0" value="0"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-pai-500 focus:ring-2 focus:ring-pai-100 transition-all text-gray-800">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">Anak Perempuan</label>
+                  <input type="number" id="jumlahAnakPerempuan" min="0" value="0"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-pai-500 focus:ring-2 focus:ring-pai-100 transition-all text-gray-800">
+                </div>
+              </div>
+
+              <!-- Orang Tua -->
+              <div class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">Ayah Kandung</label>
+                  <select id="statusAyah"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-pai-500 focus:ring-2 focus:ring-pai-100 transition-all text-gray-800 bg-white">
+                    <option value="tidak_ada">Tidak Ada</option>
+                    <option value="ada">Masih Hidup</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">Ibu Kandung</label>
+                  <select id="statusIbu"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-pai-500 focus:ring-2 focus:ring-pai-100 transition-all text-gray-800 bg-white">
+                    <option value="tidak_ada">Tidak Ada</option>
+                    <option value="ada">Masih Hidup</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Saudara Kandung -->
+              <div class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">Saudara Laki-laki Kandung</label>
+                  <input type="number" id="jumlahSaudaraLakiKandung" min="0" value="0"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-pai-500 focus:ring-2 focus:ring-pai-100 transition-all text-gray-800">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">Saudara Perempuan Kandung</label>
+                  <input type="number" id="jumlahSaudaraPerempuanKandung" min="0" value="0"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-pai-500 focus:ring-2 focus:ring-pai-100 transition-all text-gray-800">
+                </div>
+              </div>
+
+              <!-- Saudara Seibu -->
+              <div class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">Saudara Laki-laki Seibu</label>
+                  <input type="number" id="jumlahSaudaraLakiSeibu" min="0" value="0"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-pai-500 focus:ring-2 focus:ring-pai-100 transition-all text-gray-800">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">Saudara Perempuan Seibu</label>
+                  <input type="number" id="jumlahSaudaraPerempuanSeibu" min="0" value="0"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-pai-500 focus:ring-2 focus:ring-pai-100 transition-all text-gray-800">
+                </div>
+              </div>
+
+              <!-- Saudara Seayah -->
+              <div class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">Saudara Laki-laki Seayah</label>
+                  <input type="number" id="jumlahSaudaraLakiSeayah" min="0" value="0"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-pai-500 focus:ring-2 focus:ring-pai-100 transition-all text-gray-800">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">Saudara Perempuan Seayah</label>
+                  <input type="number" id="jumlahSaudaraPerempuanSeayah" min="0" value="0"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-pai-500 focus:ring-2 focus:ring-pai-100 transition-all text-gray-800">
+                </div>
+              </div>
+
+              <!-- Info -->
+              <div class="bg-pai-50 border border-pai-100 rounded-xl p-3 text-xs text-pai-700 leading-relaxed">
+                <strong>ℹ️ Catatan:</strong> Saudara hanya mendapat warisan jika <em>tidak ada</em> anak/cucu maupun
+                ayah kandung. Saudara kandung menghalangi saudara seayah dan seibu.
+              </div>
+
+              <!-- Hitung -->
+              <button onclick="hitungWarisan()"
+                class="w-full py-3.5 bg-gradient-to-r from-pai-700 to-pai-600 hover:from-pai-800 hover:to-pai-700 text-white font-bold rounded-xl transition-all duration-300 shadow-lg shadow-pai-900/30 hover:shadow-pai-900/50 hover:-translate-y-0.5 flex items-center justify-center gap-2 text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="16" height="16" x="4" y="4" rx="2" />
+                  <line x1="4" x2="20" y1="12" y2="12" />
+                  <line x1="12" x2="12" y1="4" y2="20" />
+                </svg>
+                Hitung Pembagian Warisan
+              </button>
+
+              <!-- Reset -->
+              <button onclick="resetKalkulator()"
+                class="w-full py-2.5 border-2 border-gray-200 text-gray-500 font-semibold rounded-xl hover:border-gray-300 hover:text-gray-700 transition-all text-sm">
+                Reset Form
+              </button>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== HASIL PANEL ===== -->
+        <div class="lg:col-span-3 panel-hasil">
+
+          <!-- Placeholder -->
+          <div id="placeholder-waris"
+            class="flex flex-col items-center justify-center py-10 sm:py-16 px-4 text-center rounded-3xl bg-slate-900/40 backdrop-blur-sm border border-white/10">
+            <div
+              class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white/10 flex items-center justify-center mb-5 sm:mb-6 text-4xl sm:text-5xl anim-float">
+              ⚖️
+            </div>
+            <h3 class="font-heading text-2xl font-bold text-white mb-3">Siap Menghitung</h3>
+            <p class="text-white/55 text-sm max-w-xs leading-relaxed">
+              Lengkapi data ahli waris, lalu tekan
+              <span class="text-white/80 font-semibold">Hitung Pembagian Warisan</span>
+            </p>
+            <div class="mt-6 sm:mt-8 grid grid-cols-3 gap-2 sm:gap-4 w-full max-w-sm">
+              <div class="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
+                <p class="text-2xl mb-1">📖</p>
+                <p class="text-white/60 text-xs">QS. An-Nisa' 11</p>
+              </div>
+              <div class="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
+                <p class="text-2xl mb-1">⚖️</p>
+                <p class="text-white/60 text-xs">KHI Pasal 174–193</p>
+              </div>
+              <div class="bg-white/5 rounded-xl p-3 sm:p-4 border border-white/10">
+                <p class="text-2xl mb-1">🕌</p>
+                <p class="text-white/60 text-xs">Ilmu Faraidh</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hasil -->
+          <div id="hasilWarisPanel" class="hidden space-y-5 scroll-mt-20">
+
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-2xl">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <h4 class="font-heading text-lg font-bold text-pai-900 flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-pai-100 flex items-center justify-center text-sm">📊</span>
+                  Hasil Perhitungan
+                </h4>
+                <span id="badge-total-ahli"
+                  class="text-xs font-semibold bg-pai-100 text-pai-700 px-3 py-1 rounded-full"></span>
+              </div>
+
+              <div class="bg-gradient-to-r from-pai-50 to-blue-50 rounded-2xl p-4 mb-5 border border-pai-100">
+                <p class="text-xs text-pai-600 font-semibold uppercase tracking-wide mb-1">Total Harta Warisan</p>
+                <p id="total-harta-display" class="font-heading text-xl sm:text-2xl font-bold text-pai-900 break-words">
+                </p>
+                <p id="total-harta-rupiah" class="hidden text-sm font-bold text-emerald-700 mt-1 break-words"></p>
+                <p id="total-kurs-info" class="hidden text-[11px] text-gray-500 mt-1"></p>
+              </div>
+
+              <div id="detailHasil" class="space-y-3"></div>
+              <div id="info-sisa" class="hidden mt-4 p-3 rounded-xl text-xs font-medium"></div>
+
+              <div class="mt-5 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                <p class="text-amber-800 text-xs leading-relaxed font-medium">
+                  ⚠️ <strong>Catatan Hukum:</strong> Perhitungan ini merupakan estimasi berdasarkan ketentuan dasar Ilmu
+                  Faraidh &amp; KHI. Harta warisan harus bersih dari hutang, wasiat (maks. 1/3), dan biaya pemakaman.
+                  Untuk kepastian hukum, konsultasikan dengan Pengadilan Agama atau ulama ahli waris.
+                </p>
+              </div>
+            </div>
+
+            <div id="dasar-hukum-card"
+              class="hidden bg-white/10 backdrop-blur border border-white/20 rounded-3xl p-4 sm:p-6">
+              <h4 class="text-white font-bold text-sm mb-4 flex items-center gap-2">
+                <span class="text-base">📜</span> Dasar Hukum yang Berlaku
+              </h4>
+              <div id="dasar-hukum-list" class="space-y-2"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Tabel Referensi ===== -->
+      <div class="mt-10">
+        <details class="bg-white/10 backdrop-blur border border-white/15 rounded-3xl p-4 sm:p-7">
+          <summary class="font-heading text-white font-bold text-lg cursor-pointer flex items-center gap-2">
+            <span>📋</span> Referensi Bagian Waris (KHI)
+          </summary>
+          <div class="overflow-x-auto mt-5">
+            <table class="w-full min-w-[560px] text-sm text-left">
+              <thead>
+                <tr class="border-b border-white/20">
+                  <th class="text-white/70 font-semibold pb-3 pr-4 text-xs uppercase tracking-wide">Ahli Waris</th>
+                  <th class="text-white/70 font-semibold pb-3 pr-4 text-xs uppercase tracking-wide">Kondisi</th>
+                  <th class="text-white/70 font-semibold pb-3 text-xs uppercase tracking-wide">Bagian</th>
+                  <th class="text-white/70 font-semibold pb-3 text-xs uppercase tracking-wide pl-4">Dasar</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/10">
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Suami / Duda</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Tidak ada anak/cucu</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">½</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 12, KHI 179</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Suami / Duda</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Ada anak/cucu</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">¼</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 12, KHI 179</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Istri / Janda</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Tidak ada anak/cucu</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">¼</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 12, KHI 180</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Istri / Janda</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Ada anak/cucu</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">⅛</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 12, KHI 180</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Anak Perempuan</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Sendirian, tanpa anak laki</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">½</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 11, KHI 176</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Anak Perempuan</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">≥2, tanpa anak laki</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">⅔</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 11, KHI 176</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Anak Laki-laki</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Sendirian / bersama anak lain</td>
+                  <td class="py-2.5 text-amber-400 font-bold">Ashabah (2:1)</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 11, KHI</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Ayah Kandung</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Tidak ada anak/cucu</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">⅓</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 11, KHI 177</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Ayah Kandung</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Ada anak/cucu</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">⅙</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 11, KHI 177</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Ibu Kandung</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Tidak ada anak/cucu, tidak ada ≥2 saudara</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">⅓</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 11, KHI 178</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Ibu Kandung</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Ada anak/cucu atau ≥2 saudara</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">⅙</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 11, KHI 178</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Saudara Seibu (1)</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Sendirian, tanpa anak &amp; ayah</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">⅙</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 12, KHI 181</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Saudara Seibu (≥2)</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Tanpa anak &amp; ayah</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">⅓ bersama</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 12, KHI 181</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Saudara Perempuan Kandung (1)</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Sendirian, tanpa anak &amp; ayah</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">½</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 12, KHI 182</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Saudara Perempuan Kandung (≥2)</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Tanpa anak &amp; ayah</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">⅔ bersama</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 12, KHI 182</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 text-white/90 font-medium">Saudara Laki-laki Kandung/Seayah</td>
+                  <td class="py-2.5 pr-4 text-white/60 text-xs">Tanpa anak &amp; ayah; bersama saudara perempuan</td>
+                  <td class="py-2.5 text-amber-400 font-bold">Ashabah (2:1)</td>
+                  <td class="py-2.5 pl-4 text-white/50 text-xs">An-Nisa' 12, KHI 182</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+
+    </div>
+  </main>
+
+  <!-- ==================== Footer ==================== -->
+  <footer class="bg-pai-900 text-white py-10 sm:py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 mb-8">
+        <div>
+          <h4 class="font-heading font-bold text-lg mb-3">RAMADANI PRATAMA</h4>
+          <p class="text-white/60 text-sm leading-relaxed">Pendidikan Agama Islam, Universitas Muhammadiyah Malang</p>
+        </div>
+        <div>
+          <h4 class="font-semibold text-sm mb-3">Sosial Media</h4>
+          <div class="flex flex-col gap-3">
+            <a href="https://instagram.com/ramadani.p_" target="_blank" rel="noopener noreferrer">
+              <span
+                class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors cursor-pointer">
+                <i data-lucide="instagram" style="width:18px;height:18px;"></i>
+              </span>
+            </a>
+            <a href="https://wa.me/6285231548731" target="_blank" rel="noopener noreferrer">
+              <span
+                class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                </svg>
+            </a>
+            <a href="https://facebook.com/username" target="_blank" rel="noopener noreferrer">
+              <span
+                class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors cursor-pointer">
+                <i data-lucide="facebook" style="width:18px;height:18px;"></i>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-white/10 pt-6 text-center text-white/40 text-xs">
+        Copyright &copy; 2026 by Ramadani Pratama UMM | All Rights Reserved.<br>
+        <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer"
+          class="underline hover:text-white">Rates By Exchange Rate API</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JS ==================== -->
+  <script>
+    /* ================= FORMAT ANGKA (titik tiap 3 digit) ================= */
+    const CURRENCIES = {
+      IDR: { symbol: 'Rp', decimals: 2 },
+      USD: { symbol: 'US$', decimals: 2 },
+      EUR: { symbol: '€', decimals: 2 }
+    };
+    let currentCurrency = 'IDR';
+    let lastCalc = null;
+    const kurs = { USD: null, EUR: null, updatedAt: null, source: '', status: 'loading', checkedAt: null };
+
+    function groupDigits(intStr) {
+      return intStr.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function formatNumber(n, decimals) {
+      decimals = decimals || 0;
+      if (!isFinite(n)) return '0';
+      const neg = n < 0;
+      const parts = Math.abs(n).toFixed(decimals).split('.');
+      return (neg ? '-' : '') + groupDigits(parts[0]) + (parts[1] ? ',' + parts[1] : '');
+    }
+
+    function formatRupiah(n) {
+      return 'Rp ' + formatNumber(Math.round(n), 0);
+    }
+
+    function formatMoney(n, cur) {
+      if (cur === 'IDR') return formatRupiah(n);
+      return CURRENCIES[cur].symbol + ' ' + formatNumber(n, CURRENCIES[cur].decimals);
+    }
+
+    function toRupiah(amount, cur) {
+      if (cur === 'IDR') return amount;
+      return kurs[cur] ? amount * kurs[cur] : null;
+    }
+
+    /* ================= INPUT HARTA (otomatis bertitik) ================= */
+    const hartaEl = document.getElementById('hartaWarisan');
+
+    function parseHarta() {
+      const raw = hartaEl.value.replace(/\./g, '').replace(',', '.');
+      const v = parseFloat(raw);
+      return isNaN(v) ? 0 : v;
+    }
+
+    function formatHartaInput() {
+      const caret = hartaEl.selectionStart;
+      const sigBefore = (hartaEl.value.slice(0, caret).match(/[0-9,]/g) || []).length;
+      const allowDec = currentCurrency !== 'IDR';
+      let v = hartaEl.value.replace(/[^0-9,]/g, '');
+      if (!allowDec) v = v.replace(/,/g, '');
+      const seg = v.split(',');
+      const intPart = seg[0].replace(/^0+(?=\d)/, '');
+      const dec = (allowDec && seg.length > 1) ? seg.slice(1).join('').slice(0, 2) : null;
+      const out = groupDigits(intPart) + (dec !== null ? ',' + dec : '');
+      hartaEl.value = out;
+      let pos = out.length;
+      if (sigBefore === 0) { pos = 0; }
+      else {
+        let count = 0;
+        for (let k = 0; k < out.length; k++) {
+          if (/[0-9,]/.test(out[k])) count++;
+          if (count === sigBefore) { pos = k + 1; break; }
+        }
+      }
+      try { hartaEl.setSelectionRange(pos, pos); } catch (e) { }
+    }
+
+    function updateKonversiInput() {
+      const el = document.getElementById('konversiInput');
+      const v = parseHarta();
+      if (currentCurrency === 'IDR' || v <= 0) { el.classList.add('hidden'); return; }
+      const rp = toRupiah(v, currentCurrency);
+      el.classList.remove('hidden');
+      el.textContent = rp === null ? 'Kurs belum tersedia — menunggu data…' : '≈ ' + formatRupiah(rp);
+    }
+
+    hartaEl.addEventListener('input', () => {
+      formatHartaInput();
+      updateKonversiInput();
+      if (lastCalc) hitungWarisan(true);
+    });
+
+    function setCurrency(cur) {
+      currentCurrency = cur;
+      document.querySelectorAll('.cur-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === cur));
+      document.getElementById('hartaSymbol').textContent = CURRENCIES[cur].symbol;
+      hartaEl.setAttribute('inputmode', cur === 'IDR' ? 'numeric' : 'decimal');
+      hartaEl.placeholder = cur === 'IDR' ? 'Contoh: 500.000.000' : 'Contoh: 50.000,00';
+      formatHartaInput();
+      updateKonversiInput();
+      if (lastCalc) hitungWarisan(true);
+    }
+
+    /* ================= KURS REALTIME ================= */
+    function fetchJson(url) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 8000);
+      return fetch(url, { cache: 'no-store', signal: ctrl.signal })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .finally(() => clearTimeout(t));
+    }
+
+    const KURS_SOURCES = [
+      () => fetchJson('https://open.er-api.com/v6/latest/USD').then(d => {
+        if (d.result !== 'success') throw new Error('gagal');
+        return { idr: d.rates.IDR, eur: d.rates.EUR, ts: (d.time_last_update_unix || 0) * 1000, src: 'ExchangeRate-API' };
+      }),
+      () => fetchJson('https://api.frankfurter.dev/v1/latest?base=USD&symbols=IDR,EUR').then(d => ({
+        idr: d.rates.IDR, eur: d.rates.EUR, ts: Date.parse(d.date), src: 'Frankfurter (ECB)'
+      }))
+    ];
+
+    function renderKurs() {
+      const dot = document.getElementById('kursDot');
+      dot.className = 'dot-live ' + (kurs.status === 'ok' ? 'dot-ok' : kurs.status === 'error' ? 'dot-err' : 'dot-load');
+      const kosong = kurs.status === 'error' ? 'tidak tersedia' : 'memuat…';
+      document.getElementById('kursUSD').textContent = kurs.USD ? 'Rp ' + formatNumber(kurs.USD, 2) : kosong;
+      document.getElementById('kursEUR').textContent = kurs.EUR ? 'Rp ' + formatNumber(kurs.EUR, 2) : kosong;
+      const info = document.getElementById('kursInfo');
+      const jam = kurs.checkedAt ? kurs.checkedAt.toLocaleTimeString('id-ID') : '';
+      if (kurs.status === 'ok') {
+        info.textContent = 'Dicek otomatis tiap 1 menit • terakhir ' + jam + ' • sumber: ' + kurs.source +
+          (kurs.updatedAt ? ' (data per ' + new Date(kurs.updatedAt).toLocaleDateString('id-ID') + ')' : '');
+      } else if (kurs.status === 'error') {
+        info.textContent = kurs.USD
+          ? 'Gagal memperbarui, memakai kurs terakhir. Coba tombol segarkan.'
+          : 'Kurs tidak dapat diambil. Periksa koneksi internet lalu tekan tombol segarkan.';
+      } else {
+        info.textContent = 'Mengambil kurs terbaru…';
+      }
+    }
+
+    let kursBusy = false;
+    async function fetchKurs(manual) {
+      if (kursBusy) return;
+      kursBusy = true;
+      const icon = document.getElementById('kursRefreshIcon');
+      icon.classList.add('spin');
+      if (!kurs.USD) { kurs.status = 'loading'; renderKurs(); }
+      let ok = false;
+      for (const getter of KURS_SOURCES) {
+        try {
+          const r = await getter();
+          if (!r.idr || !r.eur) throw new Error('data kosong');
+          kurs.USD = r.idr;
+          kurs.EUR = r.idr / r.eur;
+          kurs.updatedAt = r.ts;
+          kurs.source = r.src;
+          kurs.checkedAt = new Date();
+          kurs.status = 'ok';
+          ok = true;
+          break;
+        } catch (e) { /* coba sumber berikutnya */ }
+      }
+      if (!ok) kurs.status = 'error';
+      icon.classList.remove('spin');
+      kursBusy = false;
+      renderKurs();
+      updateKonversiInput();
+      if (lastCalc) renderHasil();
+      if (manual === true) showToast(ok ? 'Kurs diperbarui' : 'Gagal mengambil kurs', ok ? 'success' : 'error');
+    }
+
+    setInterval(fetchKurs, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchKurs(); });
+
+    function showToast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast ${type} show`;
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function hitungWarisan(silent) {
+      silent = silent === true;
+      const hartaInput = parseHarta();
+      if (!hartaInput || hartaInput <= 0) {
+        if (!silent) showToast('Masukkan jumlah harta warisan terlebih dahulu!', 'error');
+        return;
+      }
+      const pasangan = document.getElementById('pasangan').value;
+      const anakLaki = parseInt(document.getElementById('jumlahAnakLaki').value) || 0;
+      const anakPerempuan = parseInt(document.getElementById('jumlahAnakPerempuan').value) || 0;
+      const statusAyah = document.getElementById('statusAyah').value;
+      const statusIbu = document.getElementById('statusIbu').value;
+      const saudaraLakiKandung = parseInt(document.getElementById('jumlahSaudaraLakiKandung').value) || 0;
+      const saudaraPercKandung = parseInt(document.getElementById('jumlahSaudaraPerempuanKandung').value) || 0;
+      const saudaraLakiSeibu = parseInt(document.getElementById('jumlahSaudaraLakiSeibu').value) || 0;
+      const saudaraPercSeibu = parseInt(document.getElementById('jumlahSaudaraPerempuanSeibu').value) || 0;
+      const saudaraLakiSeayah = parseInt(document.getElementById('jumlahSaudaraLakiSeayah').value) || 0;
+      const saudaraPercSeayah = parseInt(document.getElementById('jumlahSaudaraPerempuanSeayah').value) || 0;
+
+      const adaAnak = (anakLaki + anakPerempuan) > 0;
+      const adaAyah = statusAyah === 'ada';
+      const adaIbu = statusIbu === 'ada';
+      const totalSaudaraKandung = saudaraLakiKandung + saudaraPercKandung;
+      const totalSaudaraSeibu = saudaraLakiSeibu + saudaraPercSeibu;
+      const totalSaudaraSeayah = saudaraLakiSeayah + saudaraPercSeayah;
+      const totalSaudaraSemua = totalSaudaraKandung + totalSaudaraSeibu + totalSaudaraSeayah;
+
+      let sisa = hartaInput;
+      const hasil = [];
+      const dasarHukum = new Set();
+
+      function addHasil(label, fraksi, amount, dasar, colorClass) {
+        hasil.push({ label, fraksi, amount, dasar, colorClass: colorClass || 'blue' });
+        if (dasar) dasar.forEach(d => dasarHukum.add(d));
+      }
+
+      if (pasangan === 'suami') {
+        const fraksi = adaAnak ? 1 / 4 : 1 / 2;
+        const label = adaAnak ? '¼' : '½';
+        const bayar = hartaInput * fraksi;
+        addHasil('Suami / Duda', label, bayar, ["An-Nisa' 12", 'KHI Pasal 179'], 'blue');
+        sisa -= bayar;
+      } else if (pasangan === 'istri') {
+        const fraksi = adaAnak ? 1 / 8 : 1 / 4;
+        const label = adaAnak ? '⅛' : '¼';
+        const bayar = hartaInput * fraksi;
+        addHasil('Istri / Janda', label, bayar, ["An-Nisa' 12", 'KHI Pasal 180'], 'blue');
+        sisa -= bayar;
+      }
+
+      let ayahIsAshabah = false;
+      if (adaAyah) {
+        if (adaAnak) {
+          const bayar = hartaInput * (1 / 6);
+          addHasil('Ayah Kandung', '⅙', bayar, ["An-Nisa' 11", 'KHI Pasal 177'], 'green');
+          sisa -= bayar;
+        } else { ayahIsAshabah = true; }
+      }
+
+      if (adaIbu) {
+        const adaDuaAtauLebihSaudara = totalSaudaraSemua >= 2;
+        if (adaAnak || adaDuaAtauLebihSaudara) {
+          const bayar = hartaInput * (1 / 6);
+          addHasil('Ibu Kandung', '⅙', bayar, ["An-Nisa' 11", 'KHI Pasal 178'], 'green');
+          sisa -= bayar;
+        } else {
+          if (adaAyah) {
+            const bayar = sisa * (1 / 3);
+            addHasil('Ibu Kandung', '⅓ dari sisa', bayar, ["An-Nisa' 11", 'KHI Pasal 178'], 'green');
+            sisa -= bayar;
+          } else {
+            const bayar = hartaInput * (1 / 3);
+            addHasil('Ibu Kandung', '⅓', bayar, ["An-Nisa' 11", 'KHI Pasal 178'], 'green');
+            sisa -= bayar;
+          }
+        }
+      }
+
+      if (adaAnak) {
+        if (anakLaki > 0) {
+          const totalUnits = (anakLaki * 2) + anakPerempuan;
+          const perUnit = sisa / totalUnits;
+          addHasil(`Anak Laki-laki (${anakLaki} orang)`, 'Ashabah (2:1)', perUnit * 2 * anakLaki,
+            ["An-Nisa' 11", 'KHI Pasal 176', 'Hadits Rasulullah'], 'amber');
+          if (anakPerempuan > 0) {
+            addHasil(`Anak Perempuan (${anakPerempuan} orang)`, 'Ashabah (2:1)', perUnit * anakPerempuan,
+              ["An-Nisa' 11", 'KHI Pasal 176'], 'pink');
+          }
+          sisa = 0;
+        } else {
+          const fraksiTotal = anakPerempuan === 1 ? 1 / 2 : 2 / 3;
+          const label = anakPerempuan === 1 ? '½' : '⅔';
+          const bayar = hartaInput * fraksiTotal;
+          addHasil(`Anak Perempuan (${anakPerempuan} orang)`, label, bayar,
+            ["An-Nisa' 11", 'KHI Pasal 176'], 'pink');
+          sisa -= bayar;
+        }
+      }
+
+      if (ayahIsAshabah) {
+        addHasil('Ayah Kandung', 'Sisa (Ashabah)', sisa, ["An-Nisa' 11", 'KHI Pasal 177'], 'green');
+        sisa = 0;
+      }
+
+      if (!adaAnak && !adaAyah && sisa > 0) {
+        if (totalSaudaraSeibu > 0) {
+          const fraksi = totalSaudaraSeibu === 1 ? 1 / 6 : 1 / 3;
+          const label = totalSaudaraSeibu === 1 ? '⅙' : '⅓';
+          const bayar = hartaInput * fraksi;
+          const nama = [];
+          if (saudaraLakiSeibu > 0) nama.push(`${saudaraLakiSeibu} laki-laki`);
+          if (saudaraPercSeibu > 0) nama.push(`${saudaraPercSeibu} perempuan`);
+          addHasil(`Saudara Seibu (${nama.join(', ')})`, label, bayar, ["An-Nisa' 12", 'KHI Pasal 181'], 'purple');
+          sisa -= bayar;
+        }
+        if (totalSaudaraKandung > 0) {
+          if (saudaraLakiKandung > 0) {
+            const totalUnits = (saudaraLakiKandung * 2) + saudaraPercKandung;
+            const perUnit = sisa / totalUnits;
+            addHasil(`Saudara Laki-laki Kandung (${saudaraLakiKandung} orang)`, 'Ashabah (2:1)',
+              perUnit * 2 * saudaraLakiKandung, ["An-Nisa' 12", 'KHI Pasal 182'], 'amber');
+            if (saudaraPercKandung > 0)
+              addHasil(`Saudara Perempuan Kandung (${saudaraPercKandung} orang)`, 'Ashabah (2:1)',
+                perUnit * saudaraPercKandung, ["An-Nisa' 12", 'KHI Pasal 182'], 'pink');
+            sisa = 0;
+          } else {
+            const fraksi = saudaraPercKandung === 1 ? 1 / 2 : 2 / 3;
+            const label = saudaraPercKandung === 1 ? '½' : '⅔';
+            const bayar = sisa * fraksi;
+            addHasil(`Saudara Perempuan Kandung (${saudaraPercKandung} orang)`, label, bayar,
+              ["An-Nisa' 12", 'KHI Pasal 182'], 'pink');
+            sisa -= bayar;
+          }
+        } else if (totalSaudaraSeayah > 0) {
+          if (saudaraLakiSeayah > 0) {
+            const totalUnits = (saudaraLakiSeayah * 2) + saudaraPercSeayah;
+            const perUnit = sisa / totalUnits;
+            addHasil(`Saudara Laki-laki Seayah (${saudaraLakiSeayah} orang)`, 'Ashabah (2:1)',
+              perUnit * 2 * saudaraLakiSeayah, ["An-Nisa' 12", 'KHI Pasal 182'], 'amber');
+            if (saudaraPercSeayah > 0)
+              addHasil(`Saudara Perempuan Seayah (${saudaraPercSeayah} orang)`, 'Ashabah (2:1)',
+                perUnit * saudaraPercSeayah, ["An-Nisa' 12", 'KHI Pasal 182'], 'pink');
+            sisa = 0;
+          } else {
+            const fraksi = saudaraPercSeayah === 1 ? 1 / 2 : 2 / 3;
+            const label = saudaraPercSeayah === 1 ? '½' : '⅔';
+            const bayar = sisa * fraksi;
+            addHasil(`Saudara Perempuan Seayah (${saudaraPercSeayah} orang)`, label, bayar,
+              ["An-Nisa' 12", 'KHI Pasal 182'], 'pink');
+            sisa -= bayar;
+          }
+        }
+      }
+
+      lastCalc = { hasil, sisa, dasarHukum: [...dasarHukum], harta: hartaInput, cur: currentCurrency };
+      renderHasil();
+
+      document.getElementById('placeholder-waris').classList.add('hidden');
+      document.getElementById('hasilWarisPanel').classList.remove('hidden');
+      const dc = document.getElementById('dasar-hukum-card');
+      if (dc) dc.classList.remove('hidden');
+
+      if (!silent) {
+        showToast('Perhitungan berhasil!', 'success');
+        document.getElementById('hasilWarisPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderHasil() {
+      if (!lastCalc) return;
+      const { hasil, sisa, dasarHukum, harta, cur } = lastCalc;
+      const asing = cur !== 'IDR';
+
+      const colorMap = {
+        blue: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700', bar: 'bg-blue-400', badge: 'bg-blue-100 text-blue-700' },
+        green: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-700', bar: 'bg-green-400', badge: 'bg-green-100 text-green-700' },
+        pink: { bg: 'bg-pink-50', border: 'border-pink-200', text: 'text-pink-700', bar: 'bg-pink-400', badge: 'bg-pink-100 text-pink-700' },
+        amber: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-700', bar: 'bg-amber-400', badge: 'bg-amber-100 text-amber-700' },
+        purple: { bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-700', bar: 'bg-purple-400', badge: 'bg-purple-100 text-purple-700' },
+      };
+      const icons = { blue: '💍', green: '🧑', pink: '👩', amber: '👨', purple: '🤝' };
+
+      const rpLine = (amount) => {
+        if (!asing) return '';
+        const rp = toRupiah(amount, cur);
+        return rp === null
+          ? '<span class="text-xs text-gray-400 block">kurs belum tersedia</span>'
+          : `<span class="text-xs font-semibold text-emerald-700 block">≈ ${formatRupiah(rp)}</span>`;
+      };
+
+      document.getElementById('total-harta-display').textContent = formatMoney(harta, cur);
+      const rpTotal = document.getElementById('total-harta-rupiah');
+      const kursInfo = document.getElementById('total-kurs-info');
+      if (asing) {
+        const rp = toRupiah(harta, cur);
+        rpTotal.textContent = rp === null ? 'Kurs belum tersedia' : '≈ ' + formatRupiah(rp);
+        rpTotal.classList.remove('hidden');
+        kursInfo.textContent = kurs[cur] ? `Kurs: 1 ${cur} = Rp ${formatNumber(kurs[cur], 2)}` : '';
+        kursInfo.classList.toggle('hidden', !kurs[cur]);
+      } else {
+        rpTotal.classList.add('hidden');
+        kursInfo.classList.add('hidden');
+      }
+      document.getElementById('badge-total-ahli').textContent = `${hasil.length} Ahli Waris`;
+
+      document.getElementById('detailHasil').innerHTML = hasil.map(h => {
+        const c = colorMap[h.colorClass] || colorMap.blue;
+        const match = h.label.match(/\((\d+) orang\)/);
+        const jumlahOrang = match ? parseInt(match[1]) : 1;
+        const pctNum = h.amount / harta * 100;
+        const pct = pctNum.toFixed(1).replace('.', ',');
+        let perOrangHtml = '';
+        if (jumlahOrang > 1) {
+          const per = h.amount / jumlahOrang;
+          const perRp = asing ? toRupiah(per, cur) : null;
+          perOrangHtml = `<span class="text-xs ${c.text} mt-0.5 block">${formatMoney(per, cur)}/orang</span>` +
+            (perRp !== null ? `<span class="text-[11px] text-emerald-700 block">≈ ${formatRupiah(perRp)}/orang</span>` : '');
+        }
+        return `<div class="${c.bg} ${c.border} border rounded-2xl p-3 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base">${icons[h.colorClass] || '👤'}</span>
+              <span class="font-semibold text-gray-800 text-sm break-words">${h.label}</span>
+            </div>
+            <span class="${c.badge} text-xs font-bold px-2.5 py-1 rounded-full">${h.fraksi}</span>
+          </div>
+          <div class="flex items-end justify-between gap-3 mt-1">
+            <div class="min-w-0">
+              <p class="font-heading text-base sm:text-lg font-bold break-words ${c.text}">${formatMoney(h.amount, cur)}</p>
+              ${rpLine(h.amount)}
+              ${perOrangHtml}
+            </div>
+            <div class="text-right flex-shrink-0">
+              <span class="text-xs text-gray-400">${pct}%</span>
+              <div class="w-20 h-1.5 bg-gray-200 rounded-full mt-1 overflow-hidden">
+                <div class="h-full rounded-full ${c.bar}" style="width:${Math.min(100, pctNum)}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      const infoSisa = document.getElementById('info-sisa');
+      const tol = cur === 'IDR' ? 1 : 0.01;
+      if (sisa > tol) {
+        infoSisa.className = 'mt-4 p-3 rounded-xl text-xs font-medium bg-amber-50 border border-amber-200 text-amber-800';
+        infoSisa.innerHTML = `⚠️ <strong>Sisa harta: ${formatMoney(sisa, cur)}</strong> — Dikembalikan ke ahli waris secara proporsional (Rad) atau diserahkan ke Baitul Mal.`;
+        infoSisa.classList.remove('hidden');
+      } else if (sisa < -tol) {
+        infoSisa.className = 'mt-4 p-3 rounded-xl text-xs font-medium bg-red-50 border border-red-200 text-red-700';
+        infoSisa.innerHTML = '⚠️ Total bagian melebihi harta — perlu dilakukan <strong>Aul</strong> (pengurangan proporsional semua bagian).';
+        infoSisa.classList.remove('hidden');
+      } else {
+        infoSisa.classList.add('hidden');
+      }
+
+      const dasarEl = document.getElementById('dasar-hukum-list');
+      if (dasarEl) {
+        dasarEl.innerHTML = dasarHukum.map(d =>
+          `<div class="flex items-center gap-2 text-white/80 text-xs">
+            <span class="w-4 h-4 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0">✓</span>${d}
+          </div>`).join('');
+      }
+    }
+
+    function resetKalkulator() {
+      ['hartaWarisan', 'jumlahAnakLaki', 'jumlahAnakPerempuan',
+        'jumlahSaudaraLakiKandung', 'jumlahSaudaraPerempuanKandung',
+        'jumlahSaudaraLakiSeibu', 'jumlahSaudaraPerempuanSeibu',
+        'jumlahSaudaraLakiSeayah', 'jumlahSaudaraPerempuanSeayah'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = id === 'hartaWarisan' ? '' : 0;
+        });
+      ['pasangan', 'statusAyah', 'statusIbu'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = 'tidak_ada';
+      });
+      lastCalc = null;
+      updateKonversiInput();
+      document.getElementById('placeholder-waris').classList.remove('hidden');
+      document.getElementById('hasilWarisPanel').classList.add('hidden');
+      const dcard = document.getElementById('dasar-hukum-card');
+      if (dcard) dcard.classList.add('hidden');
+      const infoSisa = document.getElementById('info-sisa');
+      if (infoSisa) infoSisa.classList.add('hidden');
+    }
+
+    lucide.createIcons();
+    fetchKurs();
+  </script>
+
+</body>
+
+</html>
